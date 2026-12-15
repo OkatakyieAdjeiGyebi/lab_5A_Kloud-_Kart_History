@@ -1,0 +1,7 @@
+{
+  "table": "lake.kloudkart.promotion_performance",
+  "promotions": 74,
+  "insufficient_baselines": 0,
+  "elapsed_seconds": 84.2,
+  "comparison_rule": "nearest 8 promotion-free same-weekday windows within +/-56 days; same category, start time and duration; at least 4 required for lift"
+}

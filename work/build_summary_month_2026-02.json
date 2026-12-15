@@ -1,0 +1,24 @@
+{
+  "mode": "month",
+  "month": "2026-02",
+  "seconds": {
+    "events": 94.2,
+    "orders_and_reference": 28.1
+  },
+  "events": {
+    "raw_rows": 4849196,
+    "source_files": 32,
+    "accepted_rows": 4419701,
+    "replay_rows": 429495
+  },
+  "orders": {
+    "lines": 209168,
+    "shift_corrected": 89883,
+    "time_unverified": 0,
+    "discounts_corrected": 0,
+    "net_raw_all_statuses_ghs": "269898342.84",
+    "net_corrected_all_statuses_ghs": "269898342.84",
+    "version_rows": 209204,
+    "superseded_rows": 0
+  }
+}

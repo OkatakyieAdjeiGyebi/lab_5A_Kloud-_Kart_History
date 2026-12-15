@@ -1,0 +1,33 @@
+{
+  "completed_at_utc": "2026-12-14T16:09:08",
+  "elapsed_seconds": 50.67,
+  "mode": "month",
+  "month": "2026-02",
+  "run_id": "9b8d26d8-790c-46a3-8268-f1156000321a",
+  "started_at_utc": "2026-12-14T16:08:19",
+  "tables": {
+    "event_replays": {
+      "rows": 8242
+    },
+    "order_lines": {
+      "committed_rows_for_scope": 4287,
+      "corrected_discount_rows": 0,
+      "corrected_time_rows": 1907,
+      "matched_purchase_timestamp_rows": 4287,
+      "net_revenue_corrected_ghs": "4069996.06",
+      "net_revenue_raw_ghs": "4069996.06",
+      "raw_order_rows": 4287,
+      "source_files": 1,
+      "superseded_rows_in_source": 0,
+      "unique_line_keys_in_source": 4287
+    },
+    "shopper_events": {
+      "accepted_rows": 88361,
+      "duplicate_rows_in_scanned_source": 8242,
+      "invalid_rows": 0,
+      "raw_candidate_rows": 96603,
+      "source_files": 34
+    }
+  },
+  "timezone": "UTC"
+}

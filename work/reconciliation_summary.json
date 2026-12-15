@@ -1,0 +1,56 @@
+{
+  "corrections": {
+    "conflicting_keys": 0,
+    "distinct_full_rows": 1889,
+    "exact_duplicate_rows": 2,
+    "matched_lines_with_zero_current_discount": 1884,
+    "matched_unique_keys": 1884,
+    "raw_rows": 1891,
+    "raw_rows_by_reason": {
+      "customer complaint refund": 5,
+      "promo discount not recorded on app orders": 1886
+    },
+    "unique_keys": 1889,
+    "unmatched_unique_keys": 5
+  },
+  "data_root": "/home/jovyan/data/history",
+  "events": {
+    "distinct_duplicate_event_ids": 429495,
+    "duplicate_ids_with_conflicting_payload": 0,
+    "duplicate_raw_rows": 429495,
+    "expected_unique_event_rows": 107493893
+  },
+  "orders": {
+    "black_friday_2024_status_rows": {
+      "cancelled": 257,
+      "delivered": 3484,
+      "pending": 9217,
+      "returned": 146
+    },
+    "november_original_rows": 220811,
+    "november_other_business_field_changes": 0,
+    "november_reexport_matching_keys": 220811,
+    "november_reexport_rows": 220811,
+    "november_status_changes": 31012,
+    "superseded_export_rows": 220811,
+    "unique_order_line_keys": 5089479
+  },
+  "raw": {
+    "clickstream_legacy_rows": 35338244,
+    "clickstream_platform_rows": 72585144,
+    "clickstream_rows": 107923388,
+    "order_export_files": 25,
+    "order_legacy_schema_rows": 1594772,
+    "order_platform_schema_rows": 3715518,
+    "order_rows": 5310290
+  },
+  "session_timezone": "UTC",
+  "time_shift_evidence": {
+    "app_lines_in_check_range": 1280129,
+    "matched_lines": 1280129,
+    "normal_short_gap_lines": 5950,
+    "one_hour_shift_candidates": 1274179,
+    "rule_under_review": "app channel and purchase gap 3600..3660 seconds; no date-only correction",
+    "unmatched_lines": 0
+  }
+}
