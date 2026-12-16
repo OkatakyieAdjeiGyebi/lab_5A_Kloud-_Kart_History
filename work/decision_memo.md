@@ -1,28 +1,27 @@
-﻿# Decision memo: next-quarter promotion budget
+# Client memo: next-quarter promotion and data-processing decisions
 
-**To:** Nana Adjei  
-**From:** Kloud Kart data engineering  
-**Date:** 16 December 2026  
-**Subject:** What the promotion history says
+**To:** Nana Adjei
+**From:** Kloud Kart data team
+**Date:** 16 December 2026
 
-## Recommendation
+## Decisions
 
-Keep promotions in the budget as a measured program, and require a credible holdout before increasing spend. The history shows higher sales revenue during promotion windows, but it cannot show whether those promotions made a profit or caused the full increase.
+**Promotions:** Keep next quarter's promotion budget at its current level; do not increase it on this evidence alone. The historical comparison supports continuing the program while testing selected promotions with a holdout. Increase spend only if that test shows positive incremental contribution margin.
 
-## What we found
+**Processing:** Do not rent a cloud cluster for the current workload. The full curated history completed locally in 15m 02s, within the 20-minute target, and a one-month reprocess took 2m 07s, within the 3-minute target. Triple-volume performance has not been tested, so reassess with a measured growth trial before the expected increase.
 
-All 74 promotion windows had at least four comparable ordinary-day windows. Net revenue after discount was higher during all 74 promotions. For Black Friday 2024, the promotion window recorded GHS 14.63 million compared with a GHS 8.07 million ordinary-window average, a difference of GHS 6.56 million. For Black Friday 2025, it recorded GHS 18.39 million compared with GHS 11.00 million, a difference of GHS 7.39 million.
+## What the history says
 
-Finance corrections reduced net revenue on 1,884 affected lines by GHS 347,582.51. The original and corrected amounts, correction reason, and audit disposition are retained for review.
+All 74 promotions had at least four comparable ordinary-day windows, and each had higher net revenue after discount during its promotion window. Black Friday 2024 recorded GHS 14.63 million against a comparable-window average of GHS 8.07 million (+GHS 6.56 million). Black Friday 2025 recorded GHS 18.39 million against GHS 11.00 million (+GHS 7.39 million).
 
-These are comparisons with nearby days matched on weekday, product category, start time, and promotion length. They are useful evidence, not a controlled experiment. Net revenue is not profit: product costs, campaign costs, and contribution margins were not available. Pending orders may also change; 9,217 of 13,104 Black Friday 2024 lines were pending in the export.
+Comparable windows were matched by weekday, product category, start time, and promotion length, using nearby promotion-free periods.
 
-## Processing and growth
+Finance's corrections reduced net revenue on 1,884 affected order lines by GHS 347,582.51. The original and corrected amounts, reason, and audit disposition are retained so Finance can review the changes.
 
-The two-year history can be rebuilt locally in about 15 minutes, and one month can be reprocessed in about two minutes, within the requested limits. The current workload does not justify paying for a cloud cluster.
+These figures show an association, not how much revenue the promotions caused. Product costs, campaign costs, and contribution margins were not available, so the analysis cannot establish that promotions paid for themselves. Pending orders can also change: 9,217 of 13,104 Black Friday 2024 lines were pending in the export.
 
-A threefold-volume run was not measured. If the full rebuild grows roughly in proportion to the data, it could exceed the 20-minute target. Before the expected growth arrives, run a threefold-volume trial and compare an ordinary local machine with a rented cluster. Until then, do not treat that projection as a measured result.
+## Actions
 
-## Next steps
+Keep the current budget while Marketing tests selected promotions against a credible holdout. Ask Finance to provide product costs and campaign expenses, then compare incremental contribution margin and account for order-status changes before approving an increase. Measure a threefold-volume run before deciding whether new hardware or cloud capacity is needed.
 
-Ask Finance for product costs and campaign expenses. Run a holdout for selected promotions and judge the next budget on incremental contribution margin, while tracking order status changes.
+The supporting daily-by-category view for the latest 90 days is documented in `improvement.md` and can help Adwoa monitor the next promotion cycle.

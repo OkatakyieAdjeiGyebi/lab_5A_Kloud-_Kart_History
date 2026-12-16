@@ -110,7 +110,8 @@ The completed work is organized under work:
 - jobs/maintain_iceberg.py reports table metadata and supports opt-in compaction, orphan scans, and snapshot retention.
 - jobs/inventory_sources.py records every source file's schema, row count, and byte size without modifying raw exports.
 - jobs/benchmark_layouts.py reproduces the scratch Iceberg partitioning/compression experiment.
-- decisions/ contains six decision records; decision_memo.md is Nana's business summary.
+- decisions/ contains six decision records; decision_memo.md gives Nana the explicit promotion-budget and processing recommendations.
+- improvement.md explains the validated 90-day daily-by-category view for Adwoa.
 - runtime_report.md, reconciliation_summary.json, source_inventory.json, and the run summaries retain measurement and data-quality evidence.
 - runbooks/recovery.md and postmortems/ hold recovery guidance and the isolated drill simulation.
 
