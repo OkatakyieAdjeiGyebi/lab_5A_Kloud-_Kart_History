@@ -1,0 +1,27 @@
+{
+  "started_utc": "2026-12-15T18:37:31.345477+00:00",
+  "tables": {
+    "shopper_events": {
+      "files_before": 51,
+      "snapshots_before": 8,
+      "orphan_scan": [],
+      "files_after": 51,
+      "snapshots_after": 8
+    },
+    "order_lines": {
+      "files_before": 24,
+      "snapshots_before": 7,
+      "orphan_scan": [],
+      "files_after": 24,
+      "snapshots_after": 7
+    },
+    "promotion_performance": {
+      "files_before": 1,
+      "snapshots_before": 3,
+      "orphan_scan": [],
+      "files_after": 1,
+      "snapshots_after": 3
+    }
+  },
+  "elapsed_seconds": 19.5
+}

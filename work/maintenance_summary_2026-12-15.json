@@ -1,0 +1,51 @@
+{
+  "started_utc": "2026-12-15T18:36:59.606936+00:00",
+  "tables": {
+    "shopper_events": {
+      "files_before": 51,
+      "snapshots_before": 8,
+      "rewrite": [
+        {
+          "rewritten_data_files_count": 0,
+          "added_data_files_count": 0,
+          "rewritten_bytes_count": 0,
+          "failed_data_files_count": 0,
+          "removed_delete_files_count": 0
+        }
+      ],
+      "files_after": 51,
+      "snapshots_after": 8
+    },
+    "order_lines": {
+      "files_before": 24,
+      "snapshots_before": 7,
+      "rewrite": [
+        {
+          "rewritten_data_files_count": 0,
+          "added_data_files_count": 0,
+          "rewritten_bytes_count": 0,
+          "failed_data_files_count": 0,
+          "removed_delete_files_count": 0
+        }
+      ],
+      "files_after": 24,
+      "snapshots_after": 7
+    },
+    "promotion_performance": {
+      "files_before": 1,
+      "snapshots_before": 3,
+      "rewrite": [
+        {
+          "rewritten_data_files_count": 0,
+          "added_data_files_count": 0,
+          "rewritten_bytes_count": 0,
+          "failed_data_files_count": 0,
+          "removed_delete_files_count": 0
+        }
+      ],
+      "files_after": 1,
+      "snapshots_after": 3
+    }
+  },
+  "elapsed_seconds": 6.5
+}

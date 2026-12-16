@@ -1,0 +1,14 @@
+{
+  "input": "/home/jovyan/data/dev",
+  "definitions": "Adwoa Pandas raw-report logic; no deduplication, Finance corrections, or app time correction",
+  "spark_version": "4.1.2",
+  "promotions": 74,
+  "output_rows": 74,
+  "pandas_comparison": {
+    "status": "match",
+    "promotions": 74,
+    "mismatch_count": 0,
+    "examples": []
+  },
+  "elapsed_seconds": 52.1
+}

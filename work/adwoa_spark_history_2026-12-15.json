@@ -1,0 +1,8 @@
+{
+  "input": "/home/jovyan/data/history",
+  "definitions": "Adwoa Pandas raw-report logic; no deduplication, Finance corrections, or app time correction",
+  "spark_version": "4.1.2",
+  "promotions": 74,
+  "output_rows": 74,
+  "elapsed_seconds": 116.8
+}
