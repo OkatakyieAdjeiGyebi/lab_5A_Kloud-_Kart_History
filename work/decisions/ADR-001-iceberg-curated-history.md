@@ -15,3 +15,7 @@ Analysts can query a shared schema with Spark SQL. Full rebuilds and monthly rep
 ## Alternatives considered
 - Query raw exports directly: rejected for routine analysis because schemas and duplicate/revision rules would be repeated by every analyst.
 - Replace the raw exports during cleaning: rejected because it destroys source evidence and makes reconciliation harder.
+
+## Measured layout follow-up
+
+A deterministic 1% event sample was written to temporary Iceberg tables. Monthly ZSTD used 26 files and 23,977,776 bytes; an unpartitioned ZSTD table used 39 files and 24,057,584 bytes. For the 90-day query, month partitioning selected four files (3,716,614 bytes) instead of all 39 files (24,057,584 bytes). Monthly Snappy used 35,149,844 bytes, about 46% more than monthly ZSTD. The result supports the existing month transform and ZSTD choice for recent-window analysis; detailed measurements and limits are in work/runtime_report.md.

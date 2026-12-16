@@ -1,0 +1,78 @@
+{
+  "source_table": "lake.kloudkart.shopper_events",
+  "sample_rule": "pmod(hash(event_id),100)=0; deterministic; all months",
+  "sample_rows": 1075454,
+  "query_window": {
+    "start": "2026-07-04",
+    "end": "2026-10-01"
+  },
+  "timing_method": "one warm-up query then median of three measured actions per layout",
+  "query_bytes_definition": "total physical bytes of Iceberg data files eligible after partition pruning; an upper bound before row-group and column pruning",
+  "variants": [
+    {
+      "table": "layoutbench.bench.monthly_zstd",
+      "partitioning": "month(event_month)",
+      "compression": "zstd",
+      "target_file_bytes": 33554432,
+      "sample_rows": 1075454,
+      "file_count": 26,
+      "total_file_bytes": 23977776,
+      "average_file_bytes": 922222,
+      "90_day_query_output_days": 90,
+      "90_day_query_planned_file_count": 4,
+      "90_day_query_planned_file_bytes": 3716614,
+      "write_seconds": 9.06,
+      "90_day_query_seconds_runs": [
+        0.31,
+        0.28,
+        0.26
+      ],
+      "90_day_query_seconds_median": 0.28
+    },
+    {
+      "table": "layoutbench.bench.unpartitioned_zstd",
+      "partitioning": "unpartitioned",
+      "compression": "zstd",
+      "target_file_bytes": 33554432,
+      "sample_rows": 1075454,
+      "file_count": 39,
+      "total_file_bytes": 24057584,
+      "average_file_bytes": 616861,
+      "90_day_query_output_days": 90,
+      "90_day_query_planned_file_count": 39,
+      "90_day_query_planned_file_bytes": 24057584,
+      "write_seconds": 38.26,
+      "90_day_query_seconds_runs": [
+        0.35,
+        0.36,
+        0.24
+      ],
+      "90_day_query_seconds_median": 0.35
+    },
+    {
+      "table": "layoutbench.bench.monthly_snappy",
+      "partitioning": "month(event_month)",
+      "compression": "snappy",
+      "target_file_bytes": 33554432,
+      "sample_rows": 1075454,
+      "file_count": 26,
+      "total_file_bytes": 35149844,
+      "average_file_bytes": 1351917,
+      "90_day_query_output_days": 90,
+      "90_day_query_planned_file_count": 4,
+      "90_day_query_planned_file_bytes": 5424925,
+      "write_seconds": 31.78,
+      "90_day_query_seconds_runs": [
+        0.21,
+        0.26,
+        0.25
+      ],
+      "90_day_query_seconds_median": 0.25
+    }
+  ],
+  "runtime": {
+    "spark": "4.1.2",
+    "cores": 4,
+    "memory_gib": 6
+  }
+}

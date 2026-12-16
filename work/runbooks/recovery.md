@@ -1,6 +1,6 @@
 # Recovery runbook: Kloud Kart curated history
 
-**Use this runbook from the project root in PowerShell.** The instructor’s drills are not simulated here. Record the actual evidence during each drill, then write a post-mortem within one day.
+**Use this runbook from the project root in PowerShell.** No instructor drill has occurred. This runbook includes an isolated simulation; record actual instructor-drill evidence and write a separate post-mortem within one day.
 
 ## Data and table safety
 
@@ -32,13 +32,13 @@ FROM lake.kloudkart.shopper_events.snapshots
 ORDER BY committed_at DESC;
 ```
 
-`history` shows when a snapshot became current. `snapshots` shows the table’s committed snapshots and operations. Save the output before and after recovery; this is the evidence for whether a commit occurred.
+`history` shows when a snapshot became current. `snapshots` shows the tableâ€™s committed snapshots and operations. Save the output before and after recovery; this is the evidence for whether a commit occurred.
 
 ## 2. Recover a job stopped during a table write
 
 1. Confirm the Spark application has stopped and no other writer is active. Check `docker compose ps`, the application in History Server, and `docker compose logs --tail 200 spark`.
 2. Inspect snapshots for every table the job could have written, not just the table named in the error. `build_curated.py` commits tables one at a time; earlier table commits can be visible even if a later step failed.
-3. If the target table’s current snapshot is unchanged from the pre-run snapshot, the write did not commit. Rerun the appropriate build mode below.
+3. If the target tableâ€™s current snapshot is unchanged from the pre-run snapshot, the write did not commit. Rerun the appropriate build mode below.
 4. If a new snapshot committed, validate its row counts and month scope against the run summary and source reconciliation. If it is valid, continue the remaining failed pipeline steps and verify all related tables. If it is wrong, record the known-good snapshot ID, roll back that table, then rerun the correct build.
 5. A rollback creates a new current snapshot pointing to the chosen prior table state. Use the exact snapshot ID recorded from the table history; do not guess it:
 
@@ -51,26 +51,30 @@ Repeat only for tables that need rollback. Iceberg can roll back only while the 
 
 ### Clean up files left by an interrupted write
 
-Uncommitted data files can remain in the table directory after a stopped write. They are not visible to readers unless committed, but they use storage.
+Uncommitted data files can remain in the table directory after a stopped write. They are invisible to readers until committed, but use storage.
 
-1. First confirm the failed application is stopped and there are no concurrent writers.
-2. Record the failed application’s stop time. Run a dry scan on the affected table, using a cutoff after the failed job stopped:
+1. Confirm the failed Spark application has stopped and no other writer is active. Record its stop time. Do not clean while a writer may still be active.
+2. Identify the exact Iceberg table location. Compare its physical Parquet files with the paths in the table's files metadata table. Review the unreferenced candidates and confirm each is inside this table location. Save this pre-cleanup listing.
+3. The SQL remove_orphan_files procedure enforces a minimum age of 24 hours. Use its dry_run => true option only when the cutoff meets that limit; it rejects a newer cutoff. For a just-failed run, do not claim this procedure performed a dry run.
+4. For an immediate cleanup after the writer is confirmed dead, the Iceberg Action API accepts an exact cutoff. It has no dry-run phase, so run it only after the candidate-path review in step 2 and after confirming no concurrent writers. Set olderThan to the actual stop time (UTC), scoped to the exact table:
 
-```sql
-CALL lake.system.remove_orphan_files(
-  table => 'kloudkart.shopper_events',
-  older_than => TIMESTAMP '2026-12-16 09:00:00',
-  dry_run => true
-);
-```
+    from datetime import datetime
+    table_name = "lake.kloudkart.shopper_events"
+    stopped_at = datetime.fromisoformat("2026-12-16T11:25:00+00:00")
+    table = spark._jvm.org.apache.iceberg.spark.Spark3Util.loadIcebergTable(
+        spark._jsparkSession, table_name)
+    actions = spark._jvm.org.apache.iceberg.spark.actions.SparkActions.get(
+        spark._jsparkSession)
+    result = actions.deleteOrphanFiles(table).olderThan(
+        int(stopped_at.timestamp() * 1000)).execute()
+    print(result.orphanFilesCount(), list(result.orphanFileLocations()))
 
-Replace the example table and timestamp with the table and actual stop time from the drill. Inspect every returned path and confirm it is in that table’s Iceberg location and is not referenced by a committed snapshot. Do not run cleanup while any writer may still be active.
-3. After reviewing the dry-run candidates, run the same procedure with the same cutoff and `dry_run => false`. Save the candidate list and result. If the scan lists unexpected files, stop and investigate instead of deleting them.
-4. The routine `maintain_iceberg.py` cleanup uses a 30-day age cutoff. It is for routine maintenance; the drill-specific cleanup above uses the failure time after confirming there are no active writers.
-
+Replace the table and stop time with the actual values. Save the returned paths and count. Compare them with the reviewed candidates; if they include unexpected paths, stop and investigate before running cleanup.
+5. After cleanup, query the table's files metadata and Iceberg history again. Confirm the current snapshot and row count are unchanged and no reviewed unreferenced data files remain.
+6. Routine maintenance uses the 30-day age cutoff. Do not use docker compose down -v for recovery.
 ## 3. Re-run one month safely
 
-Run only after a successful full build exists. Reprocessing uses the requested month’s business-time range and overwrites that month’s partition in the curated tables; it must not replace other months. Use a unique summary filename:
+Run only after a successful full build exists. Reprocessing uses the requested monthâ€™s business-time range and overwrites that monthâ€™s partition in the curated tables; it must not replace other months. Use a unique summary filename:
 
 ```powershell
 docker compose exec -T spark spark-submit /home/jovyan/work/jobs/build_curated.py --mode month --month 2026-02 --summary /home/jovyan/work/month_recovery_2026-02_run1.json
@@ -107,3 +111,18 @@ Verify 74 promotion rows, sufficient control windows, and no unexpected null or 
 ## 6. Save evidence and update this runbook
 
 For each drill, save terminal output, application ID, relevant before/after table histories, row counts, source schema error if any, orphan scan/deletion output, and the recovery commands. Put a separate blameless post-mortem in `work/postmortems/` within one day, using `work/postmortems/template.md`. Update this runbook with the actual drill result; do not fill in outcomes before the instructor runs the drill.
+
+## Code-specific drill notes (reviewed 2026-12-16)
+
+- `build_curated.py` commits shopper_events and then event_replays as separate Iceberg writes. Each table commit is atomic, but an interrupted build can leave the two event tables on different logical runs. Inspect both histories and reconcile both row counts before resuming.
+- Order processing begins only after both event writes and their reconciliation succeed. It writes order_line_versions before order_lines; a stop between those commits can leave their snapshots out of step. Full mode then writes finance corrections, products, and promotions one at a time. Inspect all tables in the attempted mode before declaring recovery complete.
+- Event source schema checks run before either event table write. Order source schema checks run later, after event tables have been committed; an order schema error can therefore leave a successful event update behind. The job deliberately raises Unexpected schema with expected and actual Arrow fields. Treat this as a failed, potentially partial pipeline and inspect histories; do not infer that no data changed from the schema error alone.
+- `build_curated.py` writes its summary only after the pipeline returns successfully and Spark stops. A missing summary is expected for an interrupted/failed run and does not prove that no table committed. Use each table's Iceberg history as commit evidence.
+- For the write drill, capture the pre-run current snapshot IDs for every table in scope before the instructor starts the job. After interruption, compare history and snapshot IDs, verify table row counts and month scope, and check whether Adwoa could query an inconsistent cross-table state. Keep analysts paused until all related tables are validated.
+- Instructor-drill post-mortems must be based on actual drill evidence. The simulation reports are labeled separately and do not count as either instructor-drill report. Update the relevant runbook steps with observed recovery results and gaps after each actual drill.
+
+## Simulation evidence (2026-12-16; not an instructor drill)
+
+The interrupted-write and schema-drift simulations have separate reports in work/postmortems/. In the isolated drill, the interrupted overwrite left baseline snapshot 2629740057864098400 current and one row visible. The scratch table had 32 unreferenced Parquet files; the SQL orphan procedure rejected a same-day cutoff because of its 24-hour minimum. After reviewing the paths against the table files metadata, the Action API removed exactly those 32 files. A successful rerun committed 800,000 rows in snapshot 7385727616314469283. The source-discovery schema drill stopped on new_column before creating either scratch event table. No production curated table or raw export was touched.
+
+The preliminary orphan-helper attempt returned zero candidates because its fixture was absent; it was a no-op. That obsolete helper has been removed. The isolated simulation is not a substitute for either instructor drill.

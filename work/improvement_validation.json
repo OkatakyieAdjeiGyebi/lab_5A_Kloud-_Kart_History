@@ -1,0 +1,11 @@
+{
+  "daily_category_rows": "360",
+  "start_date": "2026-07-04",
+  "end_date": "2026-10-01",
+  "views": "11873853",
+  "cart_adds": "1620162",
+  "purchase_events": "751255",
+  "orders": "585327",
+  "net_revenue_ghs": "866280011.77",
+  "sql": "work/analyst_improvement.sql"
+}

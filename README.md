@@ -1,4 +1,4 @@
-# Module 5A resources: Kloud Kart history lab
+﻿# Module 5A resources: Kloud Kart history lab
 
 Everything runs on your own machine in Docker. You need Docker Desktop (or
 Docker Engine with Compose v2), about 8 GB of free RAM and about 12 GB of free
@@ -100,3 +100,26 @@ Watch its memory from another terminal with `docker stats`.
 docker compose down        # stop; keeps the data, the warehouse and the jar
 docker compose down -v     # also deletes the generated data and the warehouse
 ```
+
+## 7. Project deliverables
+
+The completed work is organized under work:
+
+- jobs/build_curated.py rebuilds the Iceberg history or safely replaces one business month.
+- jobs/build_promotion_performance.py writes Nana's comparable-window promotion metrics.
+- jobs/maintain_iceberg.py reports table metadata and supports opt-in compaction, orphan scans, and snapshot retention.
+- jobs/inventory_sources.py records every source file's schema, row count, and byte size without modifying raw exports.
+- jobs/benchmark_layouts.py reproduces the scratch Iceberg partitioning/compression experiment.
+- decisions/ contains six decision records; decision_memo.md is Nana's business summary.
+- runtime_report.md, reconciliation_summary.json, source_inventory.json, and the run summaries retain measurement and data-quality evidence.
+- runbooks/recovery.md and postmortems/ hold recovery guidance and the isolated drill simulation.
+
+Run the curated full build and one-month replay with unique summary paths:
+
+    docker compose exec -T spark spark-submit /home/jovyan/work/jobs/build_curated.py --mode full --summary /home/jovyan/work/build_summary_full_run.json
+    docker compose exec -T spark spark-submit /home/jovyan/work/jobs/build_curated.py --mode month --month 2026-02 --summary /home/jovyan/work/build_summary_month_2026-02_run.json
+
+To refresh promotion metrics, run build_promotion_performance.py after a successful curated build. To rebuild the per-file inventory, run inventory_sources.py with the data volume read-only. Do not commit .env or generated raw exports.
+
+
+The 90-day daily/category improvement is in work/analyst_improvement.sql; its curated-table validation totals are in work/improvement_validation.json. The two files under work/postmortems/ are explicitly labeled scratch simulations. Complete separate reports after the instructor runs the actual drills.

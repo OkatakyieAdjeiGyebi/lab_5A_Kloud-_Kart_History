@@ -1,0 +1,52 @@
+{
+  "dataset": "/home/jovyan/data/dev",
+  "configurations": {
+    "200_aqe": {
+      "input": "/home/jovyan/data/dev",
+      "definitions": "Adwoa Pandas raw-report logic; no deduplication, Finance corrections, or app time correction",
+      "spark_version": "4.1.2",
+      "shuffle_partitions": 200,
+      "adaptive_query_execution": "true",
+      "promotions": 74,
+      "output_rows": 74,
+      "elapsed_seconds": 63.5
+    },
+    "64_aqe": {
+      "input": "/home/jovyan/data/dev",
+      "definitions": "Adwoa Pandas raw-report logic; no deduplication, Finance corrections, or app time correction",
+      "spark_version": "4.1.2",
+      "shuffle_partitions": 64,
+      "adaptive_query_execution": "true",
+      "promotions": 74,
+      "output_rows": 74,
+      "elapsed_seconds": 57.3
+    },
+    "200_noaqe": {
+      "input": "/home/jovyan/data/dev",
+      "definitions": "Adwoa Pandas raw-report logic; no deduplication, Finance corrections, or app time correction",
+      "spark_version": "4.1.2",
+      "shuffle_partitions": 200,
+      "adaptive_query_execution": "false",
+      "promotions": 74,
+      "output_rows": 74,
+      "elapsed_seconds": 79.2
+    }
+  },
+  "output_comparison": {
+    "200_aqe": {
+      "matches_200_aqe": true,
+      "rows": 74,
+      "sha256": "584767ebe1476befed947196b4b768763819e753ac416242a70fad45534ee84a"
+    },
+    "64_aqe": {
+      "matches_200_aqe": true,
+      "rows": 74,
+      "sha256": "584767ebe1476befed947196b4b768763819e753ac416242a70fad45534ee84a"
+    },
+    "200_noaqe": {
+      "matches_200_aqe": true,
+      "rows": 74,
+      "sha256": "584767ebe1476befed947196b4b768763819e753ac416242a70fad45534ee84a"
+    }
+  }
+}

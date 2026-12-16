@@ -145,10 +145,13 @@ def main():
     p.add_argument("--out",default="/home/jovyan/work/adwoa_spark_report.csv")
     p.add_argument("--summary",default="/home/jovyan/work/adwoa_spark_report_summary.json")
     p.add_argument("--compare-csv",default=None,help="optional Pandas report CSV with same input dataset")
+    p.add_argument("--shuffle-partitions",type=int,default=200)
+    p.add_argument("--adaptive-query-execution",choices=("true","false"),default="true")
     a=p.parse_args(); root=Path(a.data_root)
     spark=(SparkSession.builder.appName("adwoa-raw-spark-report")
-        .config("spark.sql.session.timeZone","UTC").config("spark.sql.shuffle.partitions","200").getOrCreate())
-    spark.sparkContext.setLogLevel("WARN"); started=time.time(); summary={"input":str(root),"definitions":"Adwoa Pandas raw-report logic; no deduplication, Finance corrections, or app time correction","spark_version":spark.version}
+        .config("spark.sql.session.timeZone","UTC").config("spark.sql.shuffle.partitions",str(a.shuffle_partitions))
+        .config("spark.sql.adaptive.enabled",a.adaptive_query_execution).getOrCreate())
+    spark.sparkContext.setLogLevel("WARN"); started=time.time(); summary={"input":str(root),"definitions":"Adwoa Pandas raw-report logic; no deduplication, Finance corrections, or app time correction","spark_version":spark.version,"shuffle_partitions":a.shuffle_partitions,"adaptive_query_execution":a.adaptive_query_execution}
     try:
         events,orders,products,promos=read_raw(spark,root)
         summary["promotions"]=promos.count()

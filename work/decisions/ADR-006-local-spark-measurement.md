@@ -15,3 +15,9 @@ The original Pandas full-history attempt exited 137 while reading clickstream. T
 ## Alternatives considered
 - Rent a cluster: rejected for this workload because the pinned local Spark run already meets the measured full-build target.
 - Increase the Pandas container memory: rejected because the assignment pins resource limits for comparable measurements.
+
+## Task balance and growth
+
+The raw history has 9,229 clickstream files, including 9,199 platform microbatch files. File footers are checked before Spark reads rows, and month replay skips files whose event-time footer ranges do not overlap the requested month. Replay detection shuffles event IDs and compact payload signatures rather than wide rows; only conflicting signatures trigger exact payload comparison. The large events write avoids another distribution shuffle and uses the Iceberg fanout writer. These choices reduce file-list and shuffle work without a Python UDF or arbitrary salting.
+
+The measured full raw report had 1,101 tasks after tuning and no failed stages, but per-task skew and spill metrics were not retained. No claim of a measured skew improvement is made. Triple-volume performance also remains unmeasured; do not use current timings as proof that the future volume meets the same runtime target.
