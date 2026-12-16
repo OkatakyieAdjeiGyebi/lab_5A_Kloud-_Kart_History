@@ -87,10 +87,10 @@ services:
     volumes:
       - ${WORK_DIR:-./work}:/home/jovyan/work
       - kk-data:/home/jovyan/data:ro
-      - ./analyst_promo_report.py:/home/jovyan/baseline/analyst_promo_report.py:ro
+      - ./work/adwoa/analyst_promo_report.py:/home/jovyan/baseline/analyst_promo_report.py:ro
     entrypoint: ["python"]
     command: ["/home/jovyan/baseline/analyst_promo_report.py",
-              "--data", "/home/jovyan/data/${BASELINE_DATASET:-history}", "--out", "/home/jovyan/work/baseline_report.csv"]
+              "--data", "/home/jovyan/data/${BASELINE_DATASET:-history}", "--out", "/home/jovyan/work/adwoa/baseline_report.csv"]
     cpus: 2
     mem_limit: 2g
     memswap_limit: 2g

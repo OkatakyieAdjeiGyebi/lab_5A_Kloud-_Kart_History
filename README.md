@@ -9,7 +9,7 @@ disk (the image is about 7 GB; the full history is a few GB).
 | `docker-compose.yml` | JupyterLab with PySpark 4.1 (local mode), the Iceberg runtime, the Spark UI, an optional history server, and the 2 GB "laptop" for the Pandas baseline |
 | `spark-defaults.conf` | Mounted into the container: loads Iceberg and defines the catalog `lake` |
 | `generate_history.py` | Rebuilds the two-year export for your cohort |
-| `analyst_promo_report.py` | Adwoa's Pandas script, exactly as she runs it |
+| `work/adwoa/` | Adwoa's original Pandas script, Spark comparison runs, baseline outputs, tuning evidence, and 90-day improvement |
 | `.env.example` | Variables to copy into `.env` |
 
 ## 1. Start the environment
@@ -85,8 +85,8 @@ echo $?     # 137 means the kernel killed it for running out of memory
 ```
 
 It runs Adwoa's script against `/home/jovyan/data/history` with 2 GB of memory
-and 2 CPUs, and writes `work/baseline_report.csv` if it gets that far. To point
-it at another generated copy, for example the dev one:
+and 2 CPUs, and writes `work/adwoa/baseline_report.csv` if it gets that far. To
+point it at another generated copy, for example the dev one:
 
 ```bash
 BASELINE_DATASET=dev docker compose --profile baseline run --rm pandas
@@ -111,9 +111,9 @@ The completed work is organized under work:
 - jobs/inventory_sources.py records every source file's schema, row count, and byte size without modifying raw exports.
 - jobs/benchmark_layouts.py reproduces the scratch Iceberg partitioning/compression experiment.
 - decisions/ contains six decision records; decision_memo.md gives Nana the explicit promotion-budget and processing recommendations.
-- improvement.md explains the validated 90-day daily-by-category view for Adwoa.
+- adwoa/ groups Adwoa's baseline, Spark report outputs, tuning evidence, and improvement query and validation.
 - runtime_report.md, reconciliation_summary.json, source_inventory.json, and the run summaries retain measurement and data-quality evidence.
-- scale3_benchmark.md records the isolated threefold-volume trial and its limitations; scale3_generator_truth.json and scale3_source_inventory.json retain its input evidence.
+- scale3/ groups the isolated threefold-volume benchmark, generator truth, and source inventory.
 - runbooks/recovery.md and postmortems/ hold recovery guidance and the isolated drill simulation.
 
 Run the curated full build and one-month replay with unique summary paths:
@@ -124,4 +124,4 @@ Run the curated full build and one-month replay with unique summary paths:
 To refresh promotion metrics, run build_promotion_performance.py after a successful curated build. To rebuild the per-file inventory, run inventory_sources.py with the data volume read-only. Do not commit .env or generated raw exports.
 
 
-The 90-day daily/category improvement is in work/analyst_improvement.sql; its curated-table validation totals are in work/improvement_validation.json. The two files under work/postmortems/ are explicitly labeled scratch simulations. Complete separate reports after the instructor runs the actual drills.
+The 90-day daily/category improvement is in work/adwoa/analyst_improvement.sql; its curated-table validation totals are in work/adwoa/improvement_validation.json. The scale-up experiment and input evidence are in work/scale3/. The two files under work/postmortems/ are explicitly labeled scratch simulations. Complete separate reports after the instructor runs the actual drills.

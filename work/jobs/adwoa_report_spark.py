@@ -342,8 +342,8 @@ def compare(rows, baseline: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", default="/home/jovyan/data/history")
-    parser.add_argument("--out", default="/home/jovyan/work/adwoa_spark_report.csv")
-    parser.add_argument("--summary", default="/home/jovyan/work/adwoa_spark_report_summary.json")
+    parser.add_argument("--out", default="/home/jovyan/work/adwoa/adwoa_spark_report.csv")
+    parser.add_argument("--summary", default="/home/jovyan/work/adwoa/adwoa_spark_report_summary.json")
     parser.add_argument("--compare-csv", help="Pandas report CSV from the same input dataset")
     parser.add_argument("--shuffle-partitions", type=int, default=200)
     parser.add_argument(

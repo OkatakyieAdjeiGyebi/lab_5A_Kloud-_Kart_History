@@ -8,7 +8,7 @@ The assignment asks whether the 20-minute full curated rebuild target still hold
 
 The per-file inventory found 323,905,752 clickstream rows compared with 107,923,388 in the original history (3.001×), and 15,928,907 order-export rows compared with 5,310,290 (3.000×). The generated export totals 6,097,077,975 bytes across 9,319 files. Source schemas matched their existing contracts. Generation took 585 seconds; generation time is separate from the rebuild target.
 
-Evidence: `scale3_generator_truth.json` and `scale3_source_inventory.json`.
+Evidence: `generator_truth.json` and `source_inventory.json`.
 
 ## Build result
 

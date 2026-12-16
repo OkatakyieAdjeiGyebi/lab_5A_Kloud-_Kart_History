@@ -24,4 +24,4 @@ These figures show an association, not how much revenue the promotions caused. P
 
 Keep the current budget while Marketing tests selected promotions against a credible holdout. Ask Finance to provide product costs and campaign expenses, then compare incremental contribution margin and account for order-status changes before approving an increase. Have Engineering tune and rerun the 3× rebuild benchmark before the expected growth; compare optimized local capacity with rented capacity if it still misses 20 minutes.
 
-The supporting daily-by-category view for the latest 90 days is documented in `improvement.md` and can help Adwoa monitor the next promotion cycle.
+The supporting daily-by-category view for the latest 90 days is documented in `adwoa/improvement.md` and can help Adwoa monitor the next promotion cycle.

@@ -23,7 +23,7 @@ A fresh 2% comparison produced 74 promotion rows in both engines; views, carts, 
 
 On full history, the first raw-report run took 120.247 seconds in the History Server, with 53 stages, 1,104 tasks, zero failed stages, and sampled memory of 3.052 GiB. After correcting the broadcast hint placement, the tuned run took 115.157 seconds, with 37 stages, 1,101 tasks, zero failed stages, and sampled memory of 3.23 GiB. The 5.090-second (4.2%) improvement came with identical 74-row output. The tuned application ID is local-1797361127566; its event log is available in the project History Server at http://localhost:18080.
 
-This evidence supports that the full raw report fits within the provided local processing container. It does not show that a paid cluster is needed at current volume. A separate threefold curated-build trial exceeded 20 minutes before it was stopped; see `work/scale3_benchmark.md`.
+This evidence supports that the full raw report fits within the provided local processing container. It does not show that a paid cluster is needed at current volume. A separate threefold curated-build trial exceeded 20 minutes before it was stopped; see `work/scale3/benchmark.md`.
 
 ## Tuning comparison
 
@@ -53,9 +53,9 @@ The curated event table uses an Iceberg month transform on event_month and ZSTD 
 
 ## Improvement beyond the brief
 
-The 90-day daily-by-category query in work/analyst_improvement.sql was run against the curated tables. It returned 360 date/category rows from 4 July through 1 October 2026, totaling 11,873,853 views, 1,620,162 cart adds, 751,255 purchase events, 585,327 orders, and GHS 866,280,011.77 corrected net revenue. The validation result is work/improvement_validation.json. This reuses the existing Iceberg history and does not rebuild it.
+The 90-day daily-by-category query in work/adwoa/analyst_improvement.sql was run against the curated tables. It returned 360 date/category rows from 4 July through 1 October 2026, totaling 11,873,853 views, 1,620,162 cart adds, 751,255 purchase events, 585,327 orders, and GHS 866,280,011.77 corrected net revenue. The validation result is work/adwoa/improvement_validation.json. This reuses the existing Iceberg history and does not rebuild it.
 
-The separate threefold-volume curated-build trial and its limits are documented in work/scale3_benchmark.md.
+The separate threefold-volume curated-build trial and its limits are documented in work/scale3/benchmark.md.
 
 ¹ Single write measurements are sensitive to warm-up and local runtime variance; use file size and partition-pruned bytes as the primary layout results.
 
@@ -72,8 +72,8 @@ The separate threefold-volume curated-build trial and its limits are documented 
 - Per-file source manifest: work/source_inventory.json
 - Full source reconciliation: work/reconciliation_summary.json
 - Curated full/month summaries: work/build_summary_hashcheck_2026-12-15.json and work/build_summary_month_2026-02.json
-- Full raw-report before/after summaries and CSVs: work/adwoa_spark_history_2026-12-15.json and work/adwoa_spark_history_tuned_2026-12-15.json
-- Shuffle/AQE runs and identical-output hashes: work/tuning_comparison.json
+- Full raw-report before/after summaries and CSVs: work/adwoa/adwoa_spark_history_2026-12-15.json and work/adwoa/adwoa_spark_history_tuned_2026-12-15.json
+- Shuffle/AQE runs and identical-output hashes: work/adwoa/tuning_comparison.json
 - Layout job and results: work/jobs/benchmark_layouts.py and work/file_layout_benchmark.json
-- Threefold input and build evidence: work/scale3_benchmark.md, work/scale3_generator_truth.json, and work/scale3_source_inventory.json
+- Threefold input and build evidence: work/scale3/benchmark.md, work/scale3/generator_truth.json, and work/scale3/source_inventory.json
 - Laptop trials and UI measurements: this report's recorded runs and the event logs in the History Server

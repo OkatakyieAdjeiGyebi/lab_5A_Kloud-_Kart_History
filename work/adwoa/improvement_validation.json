@@ -7,5 +7,5 @@
   "purchase_events": "751255",
   "orders": "585327",
   "net_revenue_ghs": "866280011.77",
-  "sql": "work/analyst_improvement.sql"
+  "sql": "work/adwoa/analyst_improvement.sql"
 }
