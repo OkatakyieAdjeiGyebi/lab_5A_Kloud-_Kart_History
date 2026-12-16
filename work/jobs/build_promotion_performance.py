@@ -5,9 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import time
-from pathlib import Path
 
 from pyspark.sql import SparkSession, Window, functions as F
+
+from atomic_io import atomic_write_text
 
 CATALOG = "lake.kloudkart"
 PROMOTIONS = f"{CATALOG}.promotions"
@@ -210,11 +211,13 @@ def main():
         summary = {"table": OUTPUT, "promotions": rows,
                    "insufficient_baselines": insufficient,
                    "elapsed_seconds": round(time.time() - started, 1),
-                   "comparison_rule": "nearest 8 promotion-free same-weekday windows within +/-56 days; "
-                                     "same category, start time and duration; at least 4 required for lift"}
+                   "comparison_rule": (
+                       "nearest 8 promotion-free same-weekday windows within +/-56 days; "
+                       "same category, start time and duration; at least 4 required for lift"
+                   )}
     finally:
         spark.stop()
-    Path(args.summary).write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    atomic_write_text(args.summary, json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
 
 

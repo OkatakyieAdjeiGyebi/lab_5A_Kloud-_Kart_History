@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
+from atomic_io import atomic_write_text
+
 
 def source_family(path: Path, relative: Path) -> str:
     parts = relative.parts
@@ -49,7 +51,9 @@ def inventory(path: Path, root: Path) -> dict:
     elif path.suffix.lower() == ".csv":
         with path.open(encoding="utf-8", newline="") as source:
             reader = csv.reader(source)
-            header = next(reader)
+            header = next(reader, None)
+            if not header:
+                raise ValueError(f"CSV export has no header: {relative}")
             rows = sum(1 for _ in reader)
         schema = [{"name": name, "type": "source-defined CSV field"}
                   for name in header]
@@ -66,8 +70,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("/home/jovyan/work/source_inventory.json"))
     args = parser.parse_args()
     root = args.data_root.resolve()
+    if not root.is_dir():
+        parser.error(f"Data root does not exist or is not a directory: {root}")
     paths = sorted(path for path in root.rglob("*")
                    if path.is_file() and path.suffix.lower() in {".parquet", ".csv"})
+    if not paths:
+        parser.error(f"No Parquet or CSV exports found under: {root}")
     entries = [inventory(path, root) for path in paths]
     totals = defaultdict(lambda: {"files": 0, "rows": 0, "bytes": 0})
     schemas = {}
@@ -81,17 +89,31 @@ def main() -> None:
         total["files"] += 1
         total["rows"] += entry["row_count"]
         total["bytes"] += entry["bytes"]
+    required_families = {
+        "clickstream_legacy", "clickstream_platform", "orders_legacy",
+        "orders_platform", "reference_products", "reference_promotions",
+        "finance_corrections",
+    }
+    missing_families = sorted(required_families - schemas.keys())
+    if missing_families:
+        raise ValueError(
+            "Incomplete source history; missing export families: "
+            + ", ".join(missing_families)
+        )
     report = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "data_root": str(root),
-        "inventory_method": "Parquet metadata footers and CSV header/record scan; raw inputs not modified",
+        "inventory_method": (
+            "Parquet metadata footers and CSV header/record scan; "
+            "raw inputs not modified"
+        ),
         "file_count": len(entries),
         "totals_by_source_family": dict(sorted(totals.items())),
         "schema_contracts_by_source_family": dict(sorted(schemas.items())),
         "files": entries,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    atomic_write_text(args.out, json.dumps(report, indent=2))
     print(json.dumps({k: v for k, v in report.items() if k != "files"}, indent=2))
 
 

@@ -11,10 +11,11 @@ import argparse
 import glob
 import json
 import re
-from datetime import date
 from pathlib import Path
 
 from pyspark.sql import SparkSession, functions as F, types as T
+
+from jobs.atomic_io import atomic_write_text
 
 
 def click_schema(platform: bool) -> T.StructType:
@@ -64,29 +65,7 @@ def number(row, name):
     return int(value) if value is not None else 0
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--data-root", default="/home/jovyan/data/history")
-    parser.add_argument("--report", default="/home/jovyan/work/reconciliation_summary.json")
-    args = parser.parse_args()
-    root = Path(args.data_root)
-    report_path = Path(args.report)
-
-    spark = (SparkSession.builder.appName("kloud-kart-source-reconciliation")
-             .config("spark.sql.session.timeZone", "UTC")
-             .getOrCreate())
-    spark.sparkContext.setLogLevel("WARN")
-
-    result = {
-        "data_root": str(root),
-        "session_timezone": spark.conf.get("spark.sql.session.timeZone"),
-        "raw": {},
-        "events": {},
-        "orders": {},
-        "corrections": {},
-        "time_shift_evidence": {},
-    }
-
+def reconcile_clickstream(spark, root: Path, result: dict):
     # Storefront generations are read separately; there is no schema inference
     # or schema merge on raw files.
     click_root = root / "clickstream"
@@ -129,8 +108,11 @@ def main() -> None:
         "expected_unique_event_rows": (old_rows + new_rows
                                        - number(duplicate_summary, "duplicate_rows")),
     })
+    return old_click, new_click
 
-    # Orders cross from integer to prefixed string customer IDs on 2025-08-02.
+
+def read_order_exports(spark, root: Path, result: dict):
+    """Read old and new order schemas and record raw export row counts."""
     order_dirs = glob.glob(str(root / "orders" / "export_date=*"))
     order_files = [str(p) for d in order_dirs for p in Path(d).glob("*.parquet")]
     old_files, new_files = [], []
@@ -139,6 +121,11 @@ def main() -> None:
         if not match:
             raise ValueError(f"Cannot identify order export date in path: {path}")
         (old_files if match.group(1) < "2025-08-02" else new_files).append(path)
+    if not old_files or not new_files:
+        raise ValueError(
+            "Expected both legacy and platform order exports under "
+            f"{root / 'orders'}"
+        )
 
     def read_orders(files, customer_type):
         frame = spark.read.schema(order_schema(customer_type)).parquet(*files)
@@ -158,7 +145,11 @@ def main() -> None:
         "order_rows": total_order_rows,
         "order_export_files": len(order_files),
     })
+    return orders
 
+
+def reconcile_order_versions(orders, result: dict) -> None:
+    """Count canonical line keys and compare the November status re-export."""
     # Count raw versions and canonical line keys. The November re-export is
     # compared on every business field except status and exported_at.
     versions = (orders.groupBy("order_id", "line_no")
@@ -197,6 +188,20 @@ def main() -> None:
             reexport_summary, "other_business_field_changes"),
     })
 
+    # Status evidence for Black Friday 2024 (no later re-export exists for it).
+    black_friday = orders.filter(
+        (F.col("order_ts") >= F.lit("2024-11-29 00:00:00").cast("timestamp"))
+        & (F.col("order_ts") < F.lit("2024-11-30 00:00:00").cast("timestamp"))
+    )
+    result["orders"]["black_friday_2024_status_rows"] = {
+        row["status"]: int(row["count"])
+        for row in black_friday.groupBy("status").count().collect()
+    }
+
+
+def reconcile_corrections(spark, root: Path, orders, result: dict) -> None:
+    """Count Finance correction duplicates, conflicts, and matching order lines."""
+    keys = ["order_id", "line_no"]
     # Finance correction rows are kept separate from order lines. Exact
     # duplicates are counted; unmatched correction keys remain unresolved.
     correction_schema = T.StructType([
@@ -244,13 +249,9 @@ def main() -> None:
         "raw_rows_by_reason": reason_counts,
     })
 
-    # Status evidence for Black Friday 2024 (no later re-export exists for it).
-    bf24 = orders.filter((F.col("order_ts") >= F.lit("2024-11-29 00:00:00").cast("timestamp"))
-                         & (F.col("order_ts") < F.lit("2024-11-30 00:00:00").cast("timestamp")))
-    result["orders"]["black_friday_2024_status_rows"] = {
-        r["status"]: int(r["count"]) for r in bf24.groupBy("status").count().collect()
-    }
 
+def reconcile_order_time_shifts(spark, old_click, new_click, orders, result: dict) -> None:
+    """Compare app order timestamps with linked purchase-event times."""
     # Event-gap evidence for app lines, using purchase events matched by order
     # and product. Aggregate events first so a many-event join cannot multiply
     # order lines. The wide time range includes unshifted May 2026 edge cases;
@@ -287,14 +288,52 @@ def main() -> None:
         "one_hour_shift_candidates": number(time_summary, "one_hour_shift_candidates"),
         "normal_short_gap_lines": number(time_summary, "normal_short_gap_lines"),
         "unmatched_lines": number(time_summary, "unmatched_lines"),
-        "rule_under_review": "app channel and purchase gap 3600..3660 seconds; no date-only correction",
+        "rule_under_review": (
+            "app channel and purchase gap 3600..3660 seconds; "
+            "no date-only correction"
+        ),
     }
 
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-root", default="/home/jovyan/data/history")
+    parser.add_argument("--report", default="/home/jovyan/work/reconciliation_summary.json")
+    args = parser.parse_args()
+    root = Path(args.data_root)
+    report_path = Path(args.report)
+    if not root.is_dir():
+        parser.error(f"Data root does not exist or is not a directory: {root}")
+
+    spark = (
+        SparkSession.builder.appName("kloud-kart-source-reconciliation")
+        .config("spark.sql.session.timeZone", "UTC")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+    result = {
+        "data_root": str(root),
+        "session_timezone": spark.conf.get("spark.sql.session.timeZone"),
+        "raw": {},
+        "events": {},
+        "orders": {},
+        "corrections": {},
+        "time_shift_evidence": {},
+    }
+    try:
+        old_click, new_click = reconcile_clickstream(spark, root, result)
+        orders = read_order_exports(spark, root, result)
+        reconcile_order_versions(orders, result)
+        reconcile_corrections(spark, root, orders, result)
+        reconcile_order_time_shifts(
+            spark, old_click, new_click, orders, result
+        )
+    finally:
+        spark.stop()
+
+    atomic_write_text(report_path, json.dumps(result, indent=2, sort_keys=True))
     print(json.dumps(result, indent=2, sort_keys=True))
     print(f"Wrote summary: {report_path}")
-    spark.stop()
 
 
 if __name__ == "__main__":

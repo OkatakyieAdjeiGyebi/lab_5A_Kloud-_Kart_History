@@ -6,6 +6,8 @@ The development copy was used to inspect file layout and schemas. The full histo
 
 ## Raw inventory
 
+**Dataset version:** history generator v2026.09; business dates 2024-10-01 through 2026-09-30. The source-file inventory was captured on 2026-12-16; the full curated build summarized below ran on 2026-12-15.
+
 | Export | Files | Raw rows | Notes |
 |---|---:|---:|---|
 | Clickstream legacy | 30 | 35,338,244 | Month folders based on arrival date |

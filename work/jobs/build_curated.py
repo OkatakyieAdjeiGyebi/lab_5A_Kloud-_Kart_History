@@ -27,6 +27,8 @@ import pyarrow.parquet as pq
 from pyspark import StorageLevel
 from pyspark.sql import DataFrame, SparkSession, Window, functions as F
 
+from atomic_io import atomic_write_text
+
 CATALOG = "lake.kloudkart"
 EVENTS = f"{CATALOG}.shopper_events"
 EVENT_REPLAYS = f"{CATALOG}.event_replays"
@@ -481,7 +483,7 @@ def main():
 
     text = json.dumps(summary, indent=2, default=str)
     out = Path(args.summary or f"/home/jovyan/work/build_summary_{args.month or 'full'}.json")
-    out.write_text(text, encoding="utf-8")
+    atomic_write_text(out, text)
     print(text)
 
 
