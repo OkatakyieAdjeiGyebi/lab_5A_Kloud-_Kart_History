@@ -80,6 +80,8 @@ EVENT_TYPES = {
     "purchase": "purchase",
 }
 
+FILE_CHECK_CACHE: dict[tuple, tuple] = {}
+
 
 def ddl(columns: dict) -> str:
     return ", ".join(f"{name} {SPARK_TYPES[kind]}" for name, kind in columns.items())
@@ -88,20 +90,84 @@ def ddl(columns: dict) -> str:
 # ---------------------------------------------------------------- source files
 def check_file(path: Path, columns: dict, time_column: str | None = None):
     """Validate one file's schema. Return (rows, earliest, latest) from its footer."""
+    cache_key = (str(path), tuple(columns.items()), time_column)
+    if cache_key in FILE_CHECK_CACHE:
+        return FILE_CHECK_CACHE[cache_key]
+
     footer = pq.ParquetFile(path)
     actual = {f.name: str(f.type) for f in footer.schema_arrow}
     if actual != columns:
         raise ValueError(f"Unexpected schema in {path}: expected {columns}, got {actual}")
     meta = footer.metadata
     if time_column is None:
-        return meta.num_rows, None, None
-    index = footer.schema_arrow.get_field_index(time_column)
-    stats = [meta.row_group(i).column(index).statistics for i in range(meta.num_row_groups)]
-    if not stats or any(s is None or not s.has_min_max for s in stats):
-        return meta.num_rows, datetime.min, datetime.max  # unknown range: keep the file
-    return (meta.num_rows,
-            min(s.min for s in stats).replace(tzinfo=None),
-            max(s.max for s in stats).replace(tzinfo=None))
+        result = (meta.num_rows, None, None)
+    else:
+        index = footer.schema_arrow.get_field_index(time_column)
+        stats = [
+            meta.row_group(i).column(index).statistics
+            for i in range(meta.num_row_groups)
+        ]
+        if not stats or any(s is None or not s.has_min_max for s in stats):
+            result = (meta.num_rows, datetime.min, datetime.max)
+        else:
+            result = (
+                meta.num_rows,
+                min(s.min for s in stats).replace(tzinfo=None),
+                max(s.max for s in stats).replace(tzinfo=None),
+            )
+    FILE_CHECK_CACHE[cache_key] = result
+    return result
+
+
+def check_csv_header(path: Path, expected: list[str]) -> None:
+    with path.open(encoding="utf-8", newline="") as source:
+        actual = next(csv.reader(source), None)
+    if actual != expected:
+        raise ValueError(
+            f"Unexpected columns in {path}: expected {expected}, got {actual}"
+        )
+
+
+def validate_source_schemas(root: Path) -> None:
+    """Check every source contract before the first curated table is written."""
+    clickstream = root / "clickstream"
+    event_families = (
+        ("legacy", LEGACY_EVENT, clickstream.glob("year=*/month=*/*.parquet")),
+        ("platform", PLATFORM_EVENT, clickstream.glob("ingest_date=*/*.parquet")),
+    )
+    for family, columns, paths in event_families:
+        files = list(paths)
+        if not files:
+            raise ValueError(f"No {family} clickstream files found under {clickstream}")
+        for path in files:
+            check_file(path, columns, "event_ts")
+
+    orders_root = root / "orders"
+    order_families = {"legacy": [], "platform": []}
+    for path in orders_root.glob("export_date=*/*.parquet"):
+        export_date = path.parent.name.removeprefix("export_date=")
+        family = "legacy" if export_date < "2025-08-02" else "platform"
+        order_families[family].append(path)
+    for family, columns in (
+        ("legacy", LEGACY_ORDER),
+        ("platform", PLATFORM_ORDER),
+    ):
+        files = order_families[family]
+        if not files:
+            raise ValueError(f"No {family} order exports found under {orders_root}")
+        for path in files:
+            check_file(path, columns, "order_ts")
+
+    check_file(root / "reference" / "products.parquet", PRODUCT)
+    check_csv_header(
+        root / "corrections" / "finance_corrections.csv",
+        ["order_id", "line_no", "correct_discount_ghs", "reason", "raised_on"],
+    )
+    check_csv_header(
+        root / "reference" / "promotions.csv",
+        ["promo_code", "promo_name", "category", "hero_product_id",
+         "discount_pct", "starts_at_local", "ends_at_local"],
+    )
 
 
 def select_files(paths, columns, time_column, window):
@@ -342,10 +408,9 @@ def read_orders(spark, root: Path, window) -> DataFrame:
 
 
 def read_corrections(spark, path: Path) -> DataFrame:
-    expected = ["order_id", "line_no", "correct_discount_ghs", "reason", "raised_on"]
-    with path.open(encoding="utf-8", newline="") as f:
-        if next(csv.reader(f)) != expected:
-            raise ValueError(f"Unexpected columns in {path}")
+    check_csv_header(
+        path, ["order_id", "line_no", "correct_discount_ghs", "reason", "raised_on"]
+    )
     corrections = (spark.read.option("header", True).option("mode", "FAILFAST")
                    .schema(f"order_id string, line_no int, correct_discount_ghs {MONEY}, "
                            "reason string, raised_on date")
@@ -425,11 +490,11 @@ def build_reference_tables(spark, root: Path, line_keys, corrections):
     write_table(spark.read.schema(ddl(PRODUCT)).parquet(str(products_path)), PRODUCTS)
 
     promo_path = root / "reference" / "promotions.csv"
-    columns = ["promo_code", "promo_name", "category", "hero_product_id",
-               "discount_pct", "starts_at_local", "ends_at_local"]
-    with promo_path.open(encoding="utf-8", newline="") as f:
-        if next(csv.reader(f)) != columns:
-            raise ValueError(f"Unexpected columns in {promo_path}")
+    check_csv_header(
+        promo_path,
+        ["promo_code", "promo_name", "category", "hero_product_id",
+         "discount_pct", "starts_at_local", "ends_at_local"],
+    )
     promotions = (spark.read.option("header", True).option("mode", "FAILFAST")
                   .schema("promo_code string, promo_name string, category string, "
                           "hero_product_id int, discount_pct int, "
@@ -445,6 +510,7 @@ def run(spark, root: Path, month: str | None) -> dict:
     window = month_window(month) if month else None
     if month and not spark.catalog.tableExists(ORDER_LINES):
         raise RuntimeError("Run --mode full before reprocessing a month")
+    validate_source_schemas(root)
     spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {CATALOG}")
 
     summary = {"mode": "month" if month else "full", "month": month, "seconds": {}}
@@ -467,9 +533,21 @@ def main():
     parser.add_argument("--month", help="YYYY-MM; required with --mode month")
     parser.add_argument("--data-root", default="/home/jovyan/data/history")
     parser.add_argument("--summary", help="JSON summary output path")
+    parser.add_argument(
+        "--validate-sources-only",
+        action="store_true",
+        help="check every source schema and required CSV header without writing tables",
+    )
     args = parser.parse_args()
     if (args.mode == "month") != bool(args.month):
         parser.error("use --month with --mode month, and only then")
+    if args.validate_sources_only:
+        try:
+            validate_source_schemas(Path(args.data_root))
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(f"All source schemas and CSV headers validated under {args.data_root}")
+        return
 
     spark = (SparkSession.builder.appName("kloudkart-curation")
              .config("spark.sql.session.timeZone", "UTC")

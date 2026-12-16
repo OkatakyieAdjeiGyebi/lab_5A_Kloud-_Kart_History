@@ -3,6 +3,9 @@
 -- remains useful when the lab's data end date differs from today's date.
 -- event_month/order_month predicates narrow Iceberg partitions; the exact date
 -- predicates enforce the requested 90-day window.
+-- `orders` is distinct within each day/category cell. An order with lines in
+-- multiple categories appears once in each touched category, so do not sum
+-- this measure across categories to get a unique order total.
 WITH all_dates AS (
   SELECT MAX(event_date) AS business_date
   FROM lake.kloudkart.shopper_events

@@ -10,7 +10,7 @@ Adwoa's updated questions focus on recent activity by day and category. This reu
 
 ## Validation
 
-The query was run against the curated tables and returned 360 day/category rows for 4 July through 1 October 2026:
+The query was run against the curated tables and returned 360 day/category rows for 4 July through 1 October 2026. `orders` is a distinct count inside each day/category cell. An order with lines in multiple categories is counted in each touched category, so adding the category counts does not produce the unique order total for the period.
 
 - 11,873,853 views
 - 1,620,162 cart additions
@@ -18,4 +18,4 @@ The query was run against the curated tables and returned 360 day/category rows 
 - 585,327 orders
 - GHS 866,280,011.77 corrected net revenue
 
-The saved totals are in `improvement_validation.json`. The query uses month predicates for table pruning and exact date predicates for the 90-day boundary. It keeps cancelled orders out of the order measures and uses Finance-corrected net revenue.
+The saved totals, query SHA-256, run timestamp, and current source-table snapshot IDs are in `improvement_validation.json`; `work/jobs/validate_improvement.py` reproduces that evidence. The query uses month predicates for table pruning and exact date predicates for the 90-day boundary. It keeps cancelled orders out of the order measures and uses Finance-corrected net revenue.

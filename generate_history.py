@@ -841,11 +841,14 @@ def main() -> int:
                     help="output folder (must be empty or not exist)")
     ap.add_argument("--scale", type=float, default=1.0,
                     help="volume multiplier; 1.0 is the real history, 0.02 for development")
+    ap.add_argument("--allow-scale-up", action="store_true",
+                    help="allow --scale values above 2.0 up to 3.0 for isolated capacity trials")
     ap.add_argument("--emit-truth", type=Path, help=argparse.SUPPRESS)   # instructor use
     args = ap.parse_args()
 
-    if not (0.001 <= args.scale <= 2.0):
-        ap.error("--scale must be between 0.001 and 2.0")
+    max_scale = 3.0 if args.allow_scale_up else 2.0
+    if not (0.001 <= args.scale <= max_scale):
+        ap.error(f"--scale must be between 0.001 and {max_scale:.1f}")
     if args.out.exists() and any(args.out.iterdir()):
         ap.error(f"{args.out} is not empty; choose a new folder")
     args.out.mkdir(parents=True, exist_ok=True)

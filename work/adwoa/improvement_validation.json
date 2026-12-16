@@ -1,11 +1,21 @@
 {
-  "daily_category_rows": "360",
-  "start_date": "2026-07-04",
+  "cart_adds": 1620162,
+  "category_orders_sum": 585327,
+  "cohort": "cohort_1",
+  "daily_category_rows": 360,
+  "distinct_orders_window": 405461,
   "end_date": "2026-10-01",
-  "views": "11873853",
-  "cart_adds": "1620162",
-  "purchase_events": "751255",
-  "orders": "585327",
-  "net_revenue_ghs": "866280011.77",
-  "sql": "work/adwoa/analyst_improvement.sql"
+  "generated_at_utc": "2026-12-16T15:03:41.109447+00:00",
+  "net_revenue_ghs": 866280011.77,
+  "orders_measure_note": "category_orders_sum adds distinct day/category counts; an order with lines in multiple categories is counted in each category. Use distinct_orders_window for the period-wide unique order count.",
+  "purchase_events": 751255,
+  "spark_version": "4.1.2",
+  "sql_path": "/home/jovyan/work/adwoa/analyst_improvement.sql",
+  "sql_sha256": "0e903d0a78242a8d77d76a3fbe5a9a52dc846d145cc55384aae96e69a49aadd2",
+  "start_date": "2026-07-04",
+  "table_snapshots": {
+    "lake.kloudkart.order_lines": "5229130401013219431",
+    "lake.kloudkart.shopper_events": "7105254137665954448"
+  },
+  "views": 11873853
 }

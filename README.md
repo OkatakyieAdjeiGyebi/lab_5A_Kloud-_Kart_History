@@ -110,6 +110,8 @@ The completed work is organized under work:
 - jobs/maintain_iceberg.py reports table metadata and supports opt-in compaction, orphan scans, and snapshot retention.
 - jobs/inventory_sources.py records every source file's schema, row count, and byte size without modifying raw exports.
 - jobs/benchmark_layouts.py reproduces the scratch Iceberg partitioning/compression experiment.
+- jobs/validate_improvement.py reruns Adwoa's recent-window query and records its SQL hash and input table snapshots.
+- tools/start_spark_ui_session.py opens the Spark UI walkthrough; it uses `JUPYTER_URL`, `JUPYTER_ROOT`, and `JUPYTER_TOKEN`, with notebook path and session replacement configurable by arguments.
 - decisions/ contains six decision records; decision_memo.md gives Nana the explicit promotion-budget and processing recommendations.
 - adwoa/ groups Adwoa's baseline, Spark report outputs, tuning evidence, and improvement query and validation.
 - runtime_report.md, reconciliation_summary.json, source_inventory.json, and the run summaries retain measurement and data-quality evidence.
@@ -121,7 +123,15 @@ Run the curated full build and one-month replay with unique summary paths:
     docker compose exec -T spark spark-submit /home/jovyan/work/jobs/build_curated.py --mode full --summary /home/jovyan/work/build_summary_full_run.json
     docker compose exec -T spark spark-submit /home/jovyan/work/jobs/build_curated.py --mode month --month 2026-02 --summary /home/jovyan/work/build_summary_month_2026-02_run.json
 
+To check all source schemas before a run without writing curated tables:
+
+    docker compose exec -T spark spark-submit /home/jovyan/work/jobs/build_curated.py --data-root /home/jovyan/data/history --validate-sources-only
+
+These commands write fresh run summaries with the shown names. The committed
+historical full and month summaries are `build_summary_hashcheck_2026-12-15.json`
+and `build_summary_month_2026-02.json`; reruns should keep their unique names.
+
 To refresh promotion metrics, run build_promotion_performance.py after a successful curated build. To rebuild the per-file inventory, run inventory_sources.py with the data volume read-only. Do not commit .env or generated raw exports.
 
 
-The 90-day daily/category improvement is in work/adwoa/analyst_improvement.sql; its curated-table validation totals are in work/adwoa/improvement_validation.json. The scale-up experiment and input evidence are in work/scale3/. The two files under work/postmortems/ are explicitly labeled scratch simulations. Complete separate reports after the instructor runs the actual drills.
+The 90-day daily/category improvement is in work/adwoa/analyst_improvement.sql; its curated-table validation totals are in work/adwoa/improvement_validation.json. The scale-up experiment and input evidence are in work/scale3/. After each instructor drill, write a separate report using work/postmortems/template.md.
