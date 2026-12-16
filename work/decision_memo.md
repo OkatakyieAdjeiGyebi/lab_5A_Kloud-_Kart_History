@@ -8,7 +8,7 @@
 
 **Promotions:** Keep next quarter's promotion budget at its current level; do not increase it on this evidence alone. The historical comparison supports continuing the program while testing selected promotions with a holdout. Increase spend only if that test shows positive incremental contribution margin.
 
-**Processing:** Do not rent a cloud cluster for today's workload. The full curated history completed locally in 15m 02s, and a one-month reprocess took 2m 07s, both within target. In a separate 3× volume trial, the current local build was still writing its first large table after 22m 37s and had not completed. Before volume triples, tune and rerun the benchmark, then compare an optimized local machine with rented capacity before making a spending decision.
+**Processing:** Do not rent a cloud cluster for today's workload. The full curated history completed locally in 15m 02s, and a one-month reprocess took 2m 07s, both within target. The tested single-laptop report completed through a 2.5% sample but failed at 3% and on the full history. At threefold volume, the current local build was still writing its first large table after 22m 37s and had not completed. Tune and rerun before volume triples; the trial gives no completed runtime or evidence that a larger machine or rented capacity would be cheaper.
 
 ## What the history says
 

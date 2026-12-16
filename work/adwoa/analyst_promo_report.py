@@ -10,7 +10,7 @@ It is given to you exactly as it is: the baseline you measure against, not a
 specification. Its logic was written before the storefront changed platforms,
 and nobody has checked it since.
 
-    python analyst_promo_report.py --data ./data --out promo_report.csv
+    python work/adwoa/analyst_promo_report.py --data ./data --out work/adwoa/promo_report.csv
 
 In the lab environment, run it under the laptop's 2 GB limit with:
 
