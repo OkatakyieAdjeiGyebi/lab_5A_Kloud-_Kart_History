@@ -23,7 +23,7 @@ A fresh 2% comparison produced 74 promotion rows in both engines; views, carts, 
 
 On full history, the first raw-report run took 120.247 seconds in the History Server, with 53 stages, 1,104 tasks, zero failed stages, and sampled memory of 3.052 GiB. After correcting the broadcast hint placement, the tuned run took 115.157 seconds, with 37 stages, 1,101 tasks, zero failed stages, and sampled memory of 3.23 GiB. The 5.090-second (4.2%) improvement came with identical 74-row output. The tuned application ID is local-1797361127566; its event log is available in the project History Server at http://localhost:18080.
 
-This evidence supports that the full raw report fits within the provided local processing container. It does not show that a paid cluster is needed at current volume. A threefold full-history run has not been measured.
+This evidence supports that the full raw report fits within the provided local processing container. It does not show that a paid cluster is needed at current volume. A separate threefold curated-build trial exceeded 20 minutes before it was stopped; see `work/scale3_benchmark.md`.
 
 ## Tuning comparison
 
@@ -55,6 +55,8 @@ The curated event table uses an Iceberg month transform on event_month and ZSTD 
 
 The 90-day daily-by-category query in work/analyst_improvement.sql was run against the curated tables. It returned 360 date/category rows from 4 July through 1 October 2026, totaling 11,873,853 views, 1,620,162 cart adds, 751,255 purchase events, 585,327 orders, and GHS 866,280,011.77 corrected net revenue. The validation result is work/improvement_validation.json. This reuses the existing Iceberg history and does not rebuild it.
 
+The separate threefold-volume curated-build trial and its limits are documented in work/scale3_benchmark.md.
+
 ¹ Single write measurements are sensitive to warm-up and local runtime variance; use file size and partition-pruned bytes as the primary layout results.
 
 ## Target check and decision
@@ -63,7 +65,7 @@ The 90-day daily-by-category query in work/analyst_improvement.sql was run again
 - February 2026 month reprocess: 2m 07s in the History Server, within 3 minutes. Its phase summary totals 122.3 seconds.
 - Promotion metrics refresh: 84.2 seconds in the retained summary.
 - At current volume, the provided local setup meets the brief; there is no measured case for renting a cluster.
-- At threefold volume, the 20-minute full-history target is unverified. Linear extrapolation would exceed the target, but that is a projection, not a benchmark. Run a threefold-volume trial before committing to new hardware or cloud spend.
+- At threefold volume, the current build exceeded 20 minutes and was still writing its first large table when stopped. Its eventual completion time is unknown. Tune and rerun before choosing new hardware or cloud spend.
 
 ## Reproducible evidence
 
@@ -73,4 +75,5 @@ The 90-day daily-by-category query in work/analyst_improvement.sql was run again
 - Full raw-report before/after summaries and CSVs: work/adwoa_spark_history_2026-12-15.json and work/adwoa_spark_history_tuned_2026-12-15.json
 - Shuffle/AQE runs and identical-output hashes: work/tuning_comparison.json
 - Layout job and results: work/jobs/benchmark_layouts.py and work/file_layout_benchmark.json
+- Threefold input and build evidence: work/scale3_benchmark.md, work/scale3_generator_truth.json, and work/scale3_source_inventory.json
 - Laptop trials and UI measurements: this report's recorded runs and the event logs in the History Server

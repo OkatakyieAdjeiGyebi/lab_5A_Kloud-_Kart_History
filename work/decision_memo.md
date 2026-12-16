@@ -8,7 +8,7 @@
 
 **Promotions:** Keep next quarter's promotion budget at its current level; do not increase it on this evidence alone. The historical comparison supports continuing the program while testing selected promotions with a holdout. Increase spend only if that test shows positive incremental contribution margin.
 
-**Processing:** Do not rent a cloud cluster for the current workload. The full curated history completed locally in 15m 02s, within the 20-minute target, and a one-month reprocess took 2m 07s, within the 3-minute target. Triple-volume performance has not been tested, so reassess with a measured growth trial before the expected increase.
+**Processing:** Do not rent a cloud cluster for today's workload. The full curated history completed locally in 15m 02s, and a one-month reprocess took 2m 07s, both within target. In a separate 3× volume trial, the current local build was still writing its first large table after 22m 37s and had not completed. Before volume triples, tune and rerun the benchmark, then compare an optimized local machine with rented capacity before making a spending decision.
 
 ## What the history says
 
@@ -22,6 +22,6 @@ These figures show an association, not how much revenue the promotions caused. P
 
 ## Actions
 
-Keep the current budget while Marketing tests selected promotions against a credible holdout. Ask Finance to provide product costs and campaign expenses, then compare incremental contribution margin and account for order-status changes before approving an increase. Measure a threefold-volume run before deciding whether new hardware or cloud capacity is needed.
+Keep the current budget while Marketing tests selected promotions against a credible holdout. Ask Finance to provide product costs and campaign expenses, then compare incremental contribution margin and account for order-status changes before approving an increase. Have Engineering tune and rerun the 3× rebuild benchmark before the expected growth; compare optimized local capacity with rented capacity if it still misses 20 minutes.
 
 The supporting daily-by-category view for the latest 90 days is documented in `improvement.md` and can help Adwoa monitor the next promotion cycle.

@@ -113,6 +113,7 @@ The completed work is organized under work:
 - decisions/ contains six decision records; decision_memo.md gives Nana the explicit promotion-budget and processing recommendations.
 - improvement.md explains the validated 90-day daily-by-category view for Adwoa.
 - runtime_report.md, reconciliation_summary.json, source_inventory.json, and the run summaries retain measurement and data-quality evidence.
+- scale3_benchmark.md records the isolated threefold-volume trial and its limitations; scale3_generator_truth.json and scale3_source_inventory.json retain its input evidence.
 - runbooks/recovery.md and postmortems/ hold recovery guidance and the isolated drill simulation.
 
 Run the curated full build and one-month replay with unique summary paths:

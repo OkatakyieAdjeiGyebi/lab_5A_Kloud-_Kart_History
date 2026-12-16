@@ -1,0 +1,21 @@
+{
+  "orders": 8681966,
+  "order_lines": 15267386,
+  "events": 322616640,
+  "events_resent_duplicates": 1289112,
+  "order_lines_reexported": 661521,
+  "gateway_shifted_lines": 3822109,
+  "anonymous_events": 100920285,
+  "star_product_id": 10043,
+  "star_product_events": 34933238,
+  "reseller_lines": 104786,
+  "free_gift_lines": 32259,
+  "mis_recorded_promo": "FS2603A",
+  "microbatch_files": 8866,
+  "correction_rows": 5656,
+  "cohort": "cohort_1",
+  "scale": 3.0,
+  "parquet_files": 9317,
+  "bytes": 6097077975,
+  "seconds": 585
+}
